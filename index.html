@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventHall Malaysia | #1 Luxury Banquet & Event Venue Platform</title>
+
+    <!-- CDN Dependencies -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Mapbox CDN -->
+    <link href='https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.css' rel='stylesheet'>
+    <script src='https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.js'></script>
+    
+    <!-- Three.js for Cinematic Intro -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --bg2: #111111;
+            --card: #141414;
+            --gold: #c9a84c;
+            --gold-light: #f0d080;
+            --gold-dark: #8a6a1a;
+            --white: #f5f5f0;
+            --muted: #888880;
+            --border: rgba(201, 168, 76, 0.18);
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; transition: var(--transition); }
+
+        /* --- SECTION 0: INTRO --- */
+        #intro-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 1.2s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        #intro-content {
+            position: absolute;
+            text-align: center;
+            z-index: 10000;
+            width: 100%;
+        }
+
+        .intro-title {
+            font-size: clamp(3rem, 10vw, 8rem);
+            color: var(--gold);
+            letter-spacing: 0.2em;
+            opacity: 0;
+            transform: translateY(20px);
+            margin-bottom: 0.5rem;
+        }
+
+        .intro-subtitle {
+            font-size: 1.2rem;
+            color: #fff;
+            letter-spacing: 0.5em;
+            opacity: 0;
+            text-transform: uppercase;
+        }
+
+        .intro-line {
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            margin: 20px auto;
+            transition: width 2s ease;
+        }
+
+        #discover-btn {
+            margin-top: 40px;
+            padding: 15px 40px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-family: 'DM Sans', sans-serif;
+            letter-spacing: 2px;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s;
+            animation: pulseGold 2s infinite;
+        }
+
+        @keyframes pulseGold {
+            0% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(201, 168, 76, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0); }
+        }
+
+        /* --- SECTION 1: NAVBAR --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            z-index: 1000;
+            transition: background 0.3s, height 0.3s;
+        }
+
+        nav.scrolled {
+            background: rgba(10, 10, 10, 0.95);
+            height: 70px;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo span:first-child { color: var(--gold); font-family: 'Cormorant Garamond', serif; }
+        .logo span:last-child { color: var(--white); font-weight: 300; }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover { color: var(--gold); }
+
+        .mobile-toggle {
+            display: none;
+            color: var(--gold);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* --- SECTION 2: HERO --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at center, #1a0a0a 0%, #000 100%);
+            padding: 0 20px;
+        }
+
+        .orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(201, 168, 76, 0.15) 0%, transparent 70%);
+            filter: blur(60px);
+            z-index: 1;
+            border-radius: 50%;
+        }
+
+        .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+        .badge {
+            display: inline-block;
+            border: 1px solid var(--border);
+            padding: 5px 15px;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5.5rem);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero h1 .gold-text { color: var(--gold); }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--muted);
+            margin-bottom: 3rem;
+            letter-spacing: 1px;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 18px 35px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #000;
+            border: 1px solid var(--gold);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gold:hover {
+            background: var(--gold-light);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border);
+            color: var(--white);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--gold);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-10px) translateX(-50%); }
+            60% { transform: translateY(-5px) translateX(-50%); }
+        }
+
+        /* --- SECTION 3: WIZARD --- */
+        .wizard-section {
+            padding: 100px 5%;
+            background: var(--bg);
+        }
+
+        .wizard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 0 40px rgba(201, 168, 76, 0.05);
+        }
+
+        .progress-container {
+            height: 4px;
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 40px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gold);
+            width: 25%;
+            transition: width 0.6s ease;
+        }
+
+        .wizard-step { display: none; }
+        .wizard-step.active { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: var(--white);
+        }
+
+        .step-desc {
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+
+        /* Step 1 Grid */
+        .grid-6 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .selection-card {
+            background: #1a1a1a;
+            border: 1px solid transparent;
+            padding: 25px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .selection-card i {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--gold);
+            display: block;
+        }
+
+        .selection-card:hover {
+            background: #222;
+            border-color: rgba(201, 168, 76, 0.3);
+        }
+
+        .selection-card.selected {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+        }
+
+        .selection-card.selected i { color: #000; }
+
+        /* Step 2 Slider */
+        .guest-display {
+            font-size: 4rem;
+            color: var(--gold);
+            font-weight: 700;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--gold);
+            margin: 20px 0;
+        }
+
+        .quick-counts {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        /* Wizard Footer */
+        .wizard-footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* --- SECTION 4: VENUE CARDS --- */
+        .venues-section {
+            padding: 80px 5%;
+            background: var(--bg2);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 { font-size: 3.5rem; margin-bottom: 10px; }
+
+        .venue-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .venue-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .venue-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(201, 168, 76, 0.1);
+            border-color: var(--gold);
+        }
+
+        .venue-img {
+            height: 240px;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .venue-info {
+            padding: 25px;
+        }
+
+        .venue-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .venue-name { font-size: 1.6rem; margin-bottom: 10px; }
+        .venue-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 15px;
+        }
+
+        .venue-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .pill {
+            font-size: 0.7rem;
+            background: rgba(255,255,255,0.05);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        /* --- FILTERS --- */
+        .filter-bar {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding: 20px 0;
+            margin-bottom: 40px;
+            scrollbar-width: none;
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+
+        .filter-pill {
+            white-space: nowrap;
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .filter-pill.active {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+        }
+
+        .dimmed { opacity: 0.2; transform: scale(0.95); pointer-events: none; }
+
+        /* --- MODAL --- */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+
+        .modal-content {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--bg2);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .modal-hero { height: 400px; width: 100%; object-fit: cover; }
+        .modal-body { padding: 40px; }
+        .gallery-row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            margin: 20px 0;
+            padding-bottom: 10px;
+        }
+        .gallery-row img { height: 150px; border-radius: 8px; }
+
+        .btn-whatsapp {
+            background: #25d366;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .btn-whatsapp:hover { background: #1ebe57; transform: scale(1.02); }
+
+        /* --- CALENDAR --- */
+        .calendar-section { padding: 100px 5%; background: var(--bg); }
+        .calendar-wrap { max-width: 800px; margin: 0 auto; }
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+        .cal-day-label { color: var(--gold); font-weight: bold; padding: 10px 0; }
+        .cal-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #1a1a1a;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .cal-available { background: #22c55e; color: #fff; }
+        .cal-limited { background: #eab308; color: #000; }
+        .cal-booked { background: #ef4444; color: #fff; cursor: not-allowed; }
+        .cal-past { opacity: 0.3; cursor: default; }
+
+        /* --- REVIEWS --- */
+        .reviews-section { padding: 100px 5%; background: var(--bg2); }
+        .review-slider { position: relative; max-width: 800px; margin: 0 auto; min-height: 300px; }
+        .review-card {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+            display: none;
+        }
+        .review-card.active { display: block; animation: fadeIn 0.8s; }
+        .stars { color: var(--gold); margin-bottom: 15px; }
+
+        /* --- STATS --- */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 60px 5%;
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .stat-item h3 { font-size: 2.5rem; color: var(--gold); }
+        .stat-item p { text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color: var(--muted); }
+
+        /* --- FOOTER --- */
+        footer { padding: 80px 5% 40px; background: #050505; border-top: 1px solid var(--border); }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+        .footer-col h4 { color: var(--gold); margin-bottom: 20px; text-transform: uppercase; font-size: 0.9rem; }
+        .footer-col li { margin-bottom: 12px; font-size: 0.9rem; color: var(--muted); }
+        .footer-bottom {
+            padding-top: 40px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* --- MAP --- */
+        #klMap { border-radius: 16px; border: 1px solid var(--gold); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .venue-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .venue-grid { grid-template-columns: 1fr; }
+            .grid-6 { grid-template-columns: 1fr 1fr; }
+            .nav-links { display: none; }
+            .mobile-toggle { display: block; }
+            .cta-group { flex-direction: column; }
+            .stats-bar { flex-wrap: wrap; gap: 30px; }
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Image Shimmer */
+        .shimmer {
+            position: relative;
+            background: #1a1a1a;
+            overflow: hidden;
+        }
+        .shimmer::after {
+            content: "";
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background: linear-gradient(90deg, transparent, rgba(201,168,76,0.1), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SECTION 0: INTRO -->
+    <div id="intro-canvas">
+        <div id="intro-content">
+            <h1 class="intro-title serif">EVENTHALL</h1>
+            <p class="intro-subtitle">Malaysia</p>
+            <div class="intro-line"></div>
+            <button id="discover-btn">Discover Your Perfect Venue <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav id="navbar">
+        <a href="#" class="logo"><span>EventHall</span><span>Malaysia</span></a>
+        <ul class="nav-links">
+            <li><a href="#wizard">Find Venues</a></li>
+            <li><a href="#venues">Our Hotels</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#calendar">Availability</a></li>
+        </ul>
+        <div class="mobile-toggle"><i class="fa-solid fa-bars"></i></div>
+    </nav>
+
+    <!-- SECTION 2: HERO -->
+    <section class="hero">
+        <div class="orb" style="top: 10%; left: 10%;"></div>
+        <div class="orb" style="bottom: 20%; right: 10%;"></div>
+        <div class="hero-content">
+            <div class="badge">✦ Malaysia's #1 Event Venue Platform ✦</div>
+            <h1 id="hero-title"></h1>
+            <p>Exclusive access to the most prestigious ballrooms and event spaces in the heart of Kuala Lumpur.</p>
+            <div class="cta-group">
+                <a href="#wizard" class="btn btn-gold">Search Venues Now</a>
+                <a href="#how-it-works" class="btn btn-outline">How It Works</a>
+            </div>
+        </div>
+        <div class="scroll-down"><i class="fa-solid fa-chevron-down fa-2x"></i></div>
+    </section>
+
+    <!-- SECTION 3: WIZARD -->
+    <section class="wizard-section" id="wizard">
+        <div class="wizard-container">
+            <div class="progress-container">
+                <div class="progress-bar" id="wizard-progress"></div>
+            </div>
+
+            <!-- Step 1: Location -->
+            <div class="wizard-step active" data-step="1">
+                <h2 class="step-title">Where is your event?</h2>
+                <p class="step-desc">Select your preferred city or region in Malaysia.</p>
+                <div class="grid-6">
+                    <div class="selection-card" data-val="KL">🏙 Kuala Lumpur City Centre</div>
+                    <div class="selection-card" data-val="PJ">🌆 Petaling Jaya</div>
+                    <div class="selection-card" data-val="SA">🏛 Shah Alam</div>
+                    <div class="selection-card" data-val="SJ">🌇 Subang Jaya</div>
+                    <div class="selection-card" data-val="PJ">🏛 Putrajaya</div>
+                    <div class="selection-card" data-val="JB">🌊 Johor Bahru</div>
+                </div>
+            </div>
+
+            <!-- Step 2: Guests -->
+            <div class="wizard-step" data-step="2">
+                <h2 class="step-title">Number of guests?</h2>
+                <p class="step-desc">Slide to set your estimated guest count.</p>
+                <div class="guest-display" id="guest-count-val">500</div>
+                <input type="range" min="50" max="3000" step="50" value="500" id="guest-slider">
+                <div class="quick-counts">
+                    <div class="btn-sm" onclick="setGuests(200)">&lt; 200</div>
+                    <div class="btn-sm" onclick="setGuests(500)">200 – 500</div>
+                    <div class="btn-sm" onclick="setGuests(1000)">500 – 1000</div>
+                    <div class="btn-sm" onclick="setGuests(3000)">1000+</div>
+                </div>
+            </div>
+
+            <!-- Step 3: Event Type -->
+            <div class="wizard-step" data-step="3">
+                <h2 class="step-title">What's the occasion?</h2>
+                <p class="step-desc">Pick the type of event you are planning.</p>
+                <div class="grid-6">
+                    <div class="selection-card" data-val="Wedding"><i class="fa-solid fa-ring"></i> Wedding</div>
+                    <div class="selection-card" data-val="Private"><i class="fa-solid fa-cake-candles"></i> Birthday & Private</div>
+                    <div class="selection-card" data-val="Corporate"><i class="fa-solid fa-briefcase"></i> Corporate</div>
+                    <div class="selection-card" data-val="Religious"><i class="fa-solid fa-mosque"></i> Religious</div>
+                    <div class="selection-card" data-val="Luxury"><i class="fa-solid fa-crown"></i> Luxury / VIP</div>
+                    <div class="selection-card" data-val="Gala"><i class="fa-solid fa-champagne-glasses"></i> Gala Dinner</div>
+                </div>
+            </div>
+
+            <!-- Step 4: Budget -->
+            <div class="wizard-step" data-step="4">
+                <h2 class="step-title">Select your budget range</h2>
+                <p class="step-desc">This helps us recommend venues within your financial plan.</p>
+                <div class="grid-6">
+                    <div class="selection-card" data-val="B1">💚 Budget<br><small>RM 5k - 20k</small></div>
+                    <div class="selection-card" data-val="B2">🔵 Standard<br><small>RM 20k - 60k</small></div>
+                    <div class="selection-card" data-val="B3" id="final-trigger">🟡 Premium<br><small>RM 60k - 120k</small></div>
+                    <div class="selection-card" data-val="B4">🟠 Luxury<br><small>RM 120k - 300k</small></div>
+                    <div class="selection-card" data-val="B5">💎 Ultra VIP<br><small>RM 300k+</small></div>
+                </div>
+            </div>
+
+            <div class="wizard-footer">
+                <button class="btn btn-outline" id="prevStep" style="visibility:hidden">Back</button>
+                <button class="btn btn-gold" id="nextStep">Next Step</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: FACILITIES FILTER -->
+    <div style="background:var(--bg); padding:0 5%;">
+        <div class="filter-bar">
+            <div class="filter-pill active" data-filter="all">All Venues</div>
+            <div class="filter-pill" data-filter="🚗 Parking">🚗 Parking</div>
+            <div class="filter-pill" data-filter="❄ Aircond">❄ Aircond</div>
+            <div class="filter-pill" data-filter="🍽 Catering">🍽 Catering</div>
+            <div class="filter-pill" data-filter="🎤 Stage">🎤 Stage</div>
+            <div class="filter-pill" data-filter="🎬 LED Screen">🎬 LED Screen</div>
+            <div class="filter-pill" data-filter="📶 WiFi">📶 WiFi</div>
+        </div>
+    </div>
+
+    <!-- SECTION 4: VENUE CARDS -->
+    <section class="venues-section" id="venues">
+        <div class="venue-grid" id="venue-container">
+            <!-- Rendered via JS -->
+        </div>
+    </section>
+
+    <!-- MAP SECTION -->
+    <section id="map-section" style="padding:6rem 2rem;background:#0a0a0a;">
+        <div style="text-align:center;margin-bottom:3rem;">
+          <div style="display:inline-block;border:1px solid rgba(201,168,76,0.18);
+               padding:0.3rem 1rem;font-size:0.7rem;letter-spacing:0.3em;
+               text-transform:uppercase;color:#c9a84c;margin-bottom:1rem;">
+            Interactive 3D Map
+          </div>
+          <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3.5rem);
+               color:#f5f5f0;margin-bottom:0.75rem;">Explore All Venues in 3D</h2>
+          <p style="color:#888880;font-size:0.95rem;">
+            7 premium venues across Kuala Lumpur — click any pin to explore
+          </p>
+        </div>
+      
+        <!-- MAP CONTROLS -->
+        <div style="display:flex;gap:0.75rem;justify-content:center;
+             flex-wrap:wrap;margin-bottom:1.5rem;">
+          <button onclick="resetMapView()"
+            style="padding:0.6rem 1.5rem;background:transparent;
+                   border:1px solid #c9a84c;color:#c9a84c;
+                   border-radius:50px;cursor:pointer;font-size:0.82rem;
+                   font-family:'DM Sans',sans-serif;letter-spacing:0.1em;
+                   transition:all 0.3s;"
+            onmouseover="this.style.background='#c9a84c';this.style.color='#000'"
+            onmouseout="this.style.background='transparent';this.style.color='#c9a84c'">
+            🔄 Reset View
+          </button>
+          <button onclick="toggleSatellite()"
+            style="padding:0.6rem 1.5rem;background:transparent;
+                   border:1px solid #c9a84c;color:#c9a84c;
+                   border-radius:50px;cursor:pointer;font-size:0.82rem;
+                   font-family:'DM Sans',sans-serif;letter-spacing:0.1em;
+                   transition:all 0.3s;"
+            onmouseover="this.style.background='#c9a84c';this.style.color='#000'"
+            onmouseout="this.style.background='transparent';this.style.color='#c9a84c'"
+            id="satBtn">
+            🛰 Satellite View
+          </button>
+        </div>
+      
+        <!-- MAP CONTAINER -->
+        <div style="position:relative;border-radius:16px;
+             overflow:hidden;border:1px solid rgba(201,168,76,0.25);
+             box-shadow:0 0 40px rgba(201,168,76,0.08);">
+          <div id="klMap" style="width:100%;height:520px;"></div>
+      
+          <!-- LEGEND -->
+          <div style="position:absolute;bottom:1.5rem;left:1.5rem;
+               background:rgba(10,10,10,0.85);border:1px solid rgba(201,168,76,0.2);
+               border-radius:10px;padding:0.75rem 1rem;backdrop-filter:blur(10px);
+               z-index:10;">
+            <div style="display:flex;align-items:center;gap:0.6rem;
+                 font-size:0.78rem;color:#f5f5f0;font-family:'DM Sans',sans-serif;">
+              <div style="width:12px;height:12px;border-radius:50%;
+                   background:#c9a84c;box-shadow:0 0 8px #c9a84c;"></div>
+              Event Venue (7 Locations)
+            </div>
+            <div style="font-size:0.7rem;color:#888880;margin-top:0.3rem;">
+              Click pin to explore · Drag to navigate
+            </div>
+          </div>
+        </div>
+      </section>
+
+    <!-- SECTION 6: AVAILABILITY CALENDAR -->
+    <section class="calendar-section" id="calendar">
+        <div class="calendar-wrap">
+            <div class="cal-header">
+                <h2>Live Availability <span id="monthYear">May 2025</span></h2>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-sm" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="btn-sm" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- JS populated -->
+            </div>
+            <div style="display:flex; gap:20px; justify-content:center; margin-top:30px; font-size:0.8rem;">
+                <div style="display:flex;align-items:center;gap:5px;"><div style="width:10px;height:10px;background:#22c55e"></div> Available</div>
+                <div style="display:flex;align-items:center;gap:5px;"><div style="width:10px;height:10px;background:#eab308"></div> Limited</div>
+                <div style="display:flex;align-items:center;gap:5px;"><div style="width:10px;height:10px;background:#ef4444"></div> Booked</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: REVIEWS -->
+    <section class="reviews-section">
+        <div class="review-slider" id="review-slider">
+            <div class="review-card active">
+                <div class="stars">★★★★★</div>
+                <h3>"Marble ballroom, crystal chandeliers, perfection."</h3>
+                <p style="margin: 20px 0; font-style: italic;">"We hosted our wedding for 800 guests at Mandarin Oriental — absolutely flawless. EventHall Malaysia helped us compare venues in minutes."</p>
+                <div style="font-weight: 700;">Ahmad Faizal bin Razali</div>
+                <div style="color: var(--gold); font-size: 0.8rem;">Wedding · March 2025</div>
+            </div>
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <h3>"Saves weeks of work."</h3>
+                <p style="margin: 20px 0; font-style: italic;">"As a corporate event manager I've used EventHall Malaysia 3 years. Capacity, pricing, WhatsApp — all in one page."</p>
+                <div style="font-weight: 700;">Sarah Lim Wei Ting</div>
+                <div style="color: var(--gold); font-size: 0.8rem;">Corporate Gala · Jan 2025</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo"><span>EventHall</span><span>Malaysia</span></div>
+                <p style="margin-top:20px; color: var(--muted); max-width: 300px;">Connecting you to Malaysia's most prestigious event venues with instant bookings and zero commission.</p>
+                <div style="margin-top:20px; display:flex; gap:15px; color: var(--gold);">
+                    <i class="fa-brands fa-instagram"></i>
+                    <i class="fa-brands fa-facebook"></i>
+                    <i class="fa-brands fa-tiktok"></i>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <ul>
+                    <li>Find Venues</li>
+                    <li>How It Works</li>
+                    <li>Our Hotels</li>
+                    <li>Availability</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <ul>
+                    <li>Contact Us</li>
+                    <li>FAQ</li>
+                    <li>List Your Venue</li>
+                    <li>Privacy Policy</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <ul>
+                    <li>hello@eventhallmalaysia.com</li>
+                    <li>+60 3-0000 0000</li>
+                    <li style="margin-top:20px;">✓ Verified Venues</li>
+                    <li>🇲🇾 Malaysia-Based</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>© 2025 EventHall Malaysia. No booking fees. No commission.</div>
+            <div>SSL Secured</div>
+        </div>
+    </footer>
+
+    <!-- MODAL CONTAINER -->
+    <div id="venueModal" class="modal">
+        <div class="modal-content">
+            <img id="modalHero" class="modal-hero" src="" alt="">
+            <div class="modal-body">
+                <h2 id="modalName" class="step-title"></h2>
+                <p id="modalLoc" style="color:var(--gold); margin-bottom:10px;"></p>
+                <p id="modalDesc"></p>
+                <div class="gallery-row" id="modalGallery"></div>
+                <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;">
+                <div id="modalDetails"></div>
+                <div id="modalMap" style="margin-top:20px;"></div>
+                <a id="modalWA" href="" target="_blank" class="btn btn-whatsapp">💬 WhatsApp Booking Enquiry</a>
+            </div>
+        </div>
+        <button onclick="closeModal()" style="position:fixed;top:20px;right:20px;background:none;border:none;color:white;font-size:2rem;cursor:pointer;">&times;</button>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>
+        // --- VENUE DATA ---
+        const venueData = [
+            {
+                id: 'mandarin',
+                name: 'Mandarin Oriental Kuala Lumpur',
+                loc: 'KLCC, Kuala Lumpur',
+                stars: 5,
+                cap: '2,000 banquet / 2,500 theatre',
+                ballroom: 'Grand Ballroom — 3,200 sqm',
+                desc: 'Nestled at the foot of the Petronas Twin Towers, Mandarin Oriental KL defines luxury event hosting. The Grand Ballroom features marble interiors, crystal chandeliers, and timeless elegance.',
+                facilities: ['🚗 Valet Parking', '❄ Full Aircond', '📶 WiFi', '🍽 Catering', '🎤 Stage', '🔊 Sound', '💡 Lighting', '🎬 LED Screen', '🛎 Butler', '♿ Accessible'],
+                price: 'RM 80,000 – RM 350,000',
+                wa: '60321798888',
+                img: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80', // Replace with real B64
+                gallery: []
+            },
+            {
+                id: 'hilton',
+                name: 'Hilton Kuala Lumpur',
+                loc: 'KL Sentral, Kuala Lumpur',
+                stars: 5,
+                cap: '3,000 banquet / 4,000 theatre',
+                ballroom: 'Grand Ballroom — 3,716 sqm',
+                desc: 'Hilton KL houses the city\'s largest hotel ballroom. Perfect for mega weddings, international conferences, and large corporate galas.',
+                facilities: ['🚗 Parking', '❄ Aircond', '📶 WiFi', '🍽 Catering', '🎤 Stage', '🔊 Sound', '💡 Lighting', '🎬 LED Screen', '🚇 Transport', '♿ Accessible'],
+                price: 'RM 60,000 – RM 280,000',
+                wa: '60322642264',
+                img: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80'
+            },
+            {
+                id: 'sheraton',
+                name: 'Sheraton Petaling Jaya Hotel',
+                loc: 'Petaling Jaya, Selangor',
+                stars: 5,
+                cap: '2,500 banquet / 3,000 theatre',
+                ballroom: 'Grand Melor Ballroom — 2,800 sqm',
+                desc: 'Grand Melor Ballroom crowned with spectacular crystal chandeliers. Free parking and JAKIM-certified Halal catering.',
+                facilities: ['🚗 Parking', '❄ Aircond', '📶 WiFi', '🍽 Catering', '🎤 Stage', '🔊 Sound', '💡 Lighting', '🎬 LED Screen', '🕌 Prayer Room', '♿ Accessible'],
+                price: 'RM 40,000 – RM 180,000',
+                wa: '60376228888',
+                img: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80'
+            },
+            {
+                id: 'royale',
+                name: 'Royale Chulan Kuala Lumpur',
+                loc: 'Bukit Bintang, Kuala Lumpur',
+                stars: 5,
+                cap: '1,500 banquet / Garden: 800',
+                ballroom: 'Royal Ballroom + Garden Courtyard',
+                desc: 'Unique dual-venue experience — elegant Royal Ballroom plus enchanting Garden Courtyard outdoors.',
+                facilities: ['🚗 Parking', '❄ Aircond', '📶 WiFi', '🍽 Catering', '🎤 Stage', '🔊 Sound', '🌿 Outdoor', '💡 Lighting', '🛎 Coordinator', '♿ Accessible'],
+                price: 'RM 30,000 – RM 120,000',
+                wa: '60326889688',
+                img: 'https://images.unsplash.com/photo-1544144433-d50aff500b91?auto=format&fit=crop&w=1200&q=80'
+            },
+            {
+                id: 'shangri',
+                name: 'Shangri-La Kuala Lumpur',
+                loc: 'Golden Triangle, Kuala Lumpur',
+                stars: 5,
+                cap: '2,200 banquet / 2,800 theatre',
+                ballroom: 'Shangri-La Grand Ballroom — 2,800 sqm',
+                desc: 'World-famous crystal ceiling installation. The pinnacle of Kuala Lumpur\'s event scene in the Golden Triangle.',
+                facilities: ['🚗 Valet', '❄ Aircond', '📶 WiFi', '🍽 Catering', '🎤 Stage', '🔊 Sound', '💡 Lighting', '🎬 LED Screen', '🛎 Coordinator', '♿ Accessible'],
+                price: 'RM 70,000 – RM 320,000',
+                wa: '60320743900',
+                img: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80'
+            },
+            {
+                id: 'fourseasons',
+                name: 'Four Seasons Hotel KL',
+                loc: 'KLCC, Kuala Lumpur',
+                stars: 5,
+                cap: '1,000 banquet / 1,200 theatre',
+                ballroom: 'Grand Ballroom — 1,765 sqm',
+                desc: 'Redefines intimate luxury. Private sky-high views of Petronas Twin Towers and personalised service.',
+                facilities: ['🚗 Valet', '❄ Aircond', '📶 WiFi', '🍽 Catering', '🎤 Stage', '🔊 Sound', '💡 Lighting', '🎬 LED Screen', '🌆 View', '♿ Accessible'],
+                price: 'RM 100,000 – RM 500,000',
+                wa: '60323828888',
+                img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80'
+            },
+            {
+                id: 'klcc',
+                name: 'KL Convention Centre (KLCC)',
+                loc: 'KLCC, Kuala Lumpur',
+                stars: 5,
+                cap: '6,000 banquet / 6,000 theatre',
+                ballroom: 'Plenary Hall + Hall 5 — 10,000+ sqm',
+                desc: 'Malaysia\'s most iconic convention facility connected to the Twin Towers. Limitless capacity.',
+                facilities: ['🚗 Parking', '❄ Aircond', '📶 WiFi', '🍽 Catering', '🎤 Stage', '🔊 Sound', '💡 Lighting', '🎬 LED Screen', '🚇 Transport', '♿ Accessible'],
+                price: 'RM 100,000 – RM 1,000,000+',
+                wa: '60323332888',
+                img: 'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?auto=format&fit=crop&w=1200&q=80'
+            }
+        ];
+
+        // --- INTRO & THREE.JS ---
+        let scene, camera, renderer, particles;
+        function initIntro() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), alpha: true });
+            const container = document.getElementById('intro-canvas');
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            const geo = new THREE.BufferGeometry();
+            const pos = [];
+            for(let i=0; i<300; i++) {
+                pos.push((Math.random()-0.5)*10, (Math.random()-0.5)*10, (Math.random()-0.5)*10);
+            }
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            const mat = new THREE.PointsMaterial({ color: 0xc9a84c, size: 0.05 });
+            particles = new THREE.Points(geo, mat);
+            scene.add(particles);
+            camera.position.z = 5;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                particles.rotation.y += 0.001;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Text Animations
+            setTimeout(() => {
+                const title = document.querySelector('.intro-title');
+                title.style.opacity = "1";
+                title.style.transform = "translateY(0)";
+            }, 500);
+            setTimeout(() => {
+                document.querySelector('.intro-subtitle').style.opacity = "1";
+                document.querySelector('.intro-line').style.width = "200px";
+            }, 1200);
+            setTimeout(() => {
+                document.getElementById('discover-btn').style.opacity = "1";
+            }, 2000);
+
+            // Exit Intro
+            const exitIntro = () => {
+                container.style.transform = "translateY(-100vh)";
+                setTimeout(() => container.style.display = "none", 1200);
+            };
+            document.getElementById('discover-btn').addEventListener('click', exitIntro);
+            setTimeout(exitIntro, 6000);
+        }
+
+        // --- HERO TEXT ANIM ---
+        function animateHero() {
+            const txt = "Find Your Perfect Event Venue In Malaysia";
+            const h1 = document.getElementById('hero-title');
+            txt.split(" ").forEach((word, i) => {
+                const span = document.createElement('span');
+                span.textContent = word + " ";
+                if(word === "Event" || word === "Venue") span.className = "gold-text";
+                span.style.transitionDelay = (i * 0.1) + "s";
+                h1.appendChild(span);
+                setTimeout(() => span.style.opacity = "1", 100);
+                setTimeout(() => span.style.transform = "translateY(0)", 100);
+            });
+        }
+
+        // --- WIZARD ENGINE ---
+        let currentStep = 1;
+        const totalSteps = 4;
+        const nextBtn = document.getElementById('nextStep');
+        const prevBtn = document.getElementById('prevStep');
+        const progressBar = document.getElementById('wizard-progress');
+
+        function updateWizard() {
+            document.querySelectorAll('.wizard-step').forEach(step => {
+                step.classList.remove('active');
+                if(step.dataset.step == currentStep) step.classList.add('active');
+            });
+            progressBar.style.width = (currentStep / totalSteps * 100) + "%";
+            prevBtn.style.visibility = currentStep > 1 ? "visible" : "hidden";
+            nextBtn.textContent = currentStep === totalSteps ? "Show Matching Venues" : "Next Step";
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if(currentStep < totalSteps) {
+                currentStep++;
+                updateWizard();
+            } else {
+                document.getElementById('venues').scrollIntoView({behavior:'smooth'});
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if(currentStep > 1) {
+                currentStep--;
+                updateWizard();
+            }
+        });
+
+        document.querySelectorAll('.selection-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.parentElement.querySelectorAll('.selection-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        document.getElementById('guest-slider').addEventListener('input', (e) => {
+            document.getElementById('guest-count-val').textContent = e.target.value;
+        });
+
+        function setGuests(val) {
+            document.getElementById('guest-slider').value = val;
+            document.getElementById('guest-count-val').textContent = val;
+        }
+
+        // --- VENUE RENDERER ---
+        function renderVenues() {
+            const container = document.getElementById('venue-container');
+            container.innerHTML = venueData.map(v => `
+                <div class="venue-card" data-facilities="${v.facilities.join('|')}">
+                    <div class="shimmer" style="height:240px">
+                        <img src="${v.img}" class="venue-img" loading="lazy" onload="this.parentElement.classList.remove('shimmer')">
+                    </div>
+                    <div class="venue-info">
+                        <span class="venue-tag">★★★★★ 5-Star Hotel</span>
+                        <h3 class="venue-name">${v.name}</h3>
+                        <div class="venue-meta">
+                            <span><i class="fa-solid fa-location-dot"></i> ${v.loc.split(',')[0]}</span>
+                            <span><i class="fa-solid fa-users"></i> ${v.cap.split(' ')[0]}</span>
+                        </div>
+                        <div class="venue-pills">
+                            ${v.facilities.slice(0,3).map(f => `<span class="pill">${f}</span>`).join('')}
+                        </div>
+                        <button class="btn btn-outline" style="width:100%" onclick="openModal('${v.id}')">View Details →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- FILTER ENGINE ---
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', function() {
+                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+                const filter = this.dataset.filter;
+                
+                document.querySelectorAll('.venue-card').forEach(card => {
+                    if(filter === 'all' || card.dataset.facilities.includes(filter)) {
+                        card.classList.remove('dimmed');
+                    } else {
+                        card.classList.add('dimmed');
+                    }
+                });
+            });
+        });
+
+        // --- MODAL ENGINE ---
+        function openModal(id) {
+            const v = venueData.find(x => x.id === id);
+            document.getElementById('modalHero').src = v.img;
+            document.getElementById('modalName').textContent = v.name;
+            document.getElementById('modalLoc').textContent = v.loc;
+            document.getElementById('modalDesc').textContent = v.desc;
+            document.getElementById('modalDetails').innerHTML = `
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                    <div><strong>Ballroom:</strong><br>${v.ballroom}</div>
+                    <div><strong>Capacity:</strong><br>${v.cap}</div>
+                    <div><strong>Price Range:</strong><br>${v.price}</div>
+                    <div><strong>Contact:</strong><br>+${v.wa}</div>
+                </div>
+                <div class="venue-pills" style="margin-top:20px">
+                    ${v.facilities.map(f => `<span class="pill">${f}</span>`).join('')}
+                </div>
+            `;
+            document.getElementById('modalMap').innerHTML = `<iframe width="100%" height="250" frameborder="0" style="border:0;border-radius:12px;" src="https://maps.google.com/maps?q=${encodeURIComponent(v.name)}&output=embed" allowfullscreen></iframe>`;
+            document.getElementById('modalWA').href = `https://wa.me/${v.wa}?text=Hello, I found ${v.name} on EventHall Malaysia. I'm interested in event packages.`;
+            
+            document.getElementById('venueModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('venueModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- CALENDAR ENGINE ---
+        function changeMonth(dir) { /* Simplified for demo */ }
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const labels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+            let html = labels.map(l => `<div class="cal-day-label">${l}</div>`).join('');
+            
+            const booked = [1, 7, 14, 15, 21, 28];
+            const limited = [5, 8, 12, 19, 22, 25, 27];
+
+            for(let i=1; i<=31; i++) {
+                let cls = "cal-available";
+                if(booked.includes(i)) cls = "cal-booked";
+                else if(limited.includes(i)) cls = "cal-limited";
+                html += `<div class="cal-day ${cls}">${i}</div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        // --- REVIEWS AUTO SLIDE ---
+        let currentReview = 0;
+        function autoReviews() {
+            const cards = document.querySelectorAll('.review-card');
+            cards.forEach(c => c.classList.remove('active'));
+            currentReview = (currentReview + 1) % cards.length;
+            cards[currentReview].classList.add('active');
+        }
+        setInterval(autoReviews, 5000);
+
+        // --- INIT ---
+        window.onload = () => {
+            initIntro();
+            animateHero();
+            renderVenues();
+            renderCalendar();
+            
+            window.addEventListener('scroll', () => {
+                if(window.scrollY > 50) document.getElementById('navbar').classList.add('scrolled');
+                else document.getElementById('navbar').classList.remove('scrolled');
+            });
+        };
+
+        // --- MAPBOX CONFIG ---
+        mapboxgl.accessToken = 'pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw';
+        const venues3D = [
+            { name: 'Mandarin Oriental KL', coords: [101.7108, 3.1554], modalId: 'mandarin' },
+            { name: 'Hilton KL Sentral', coords: [101.6861, 3.1357], modalId: 'hilton' },
+            { name: 'Sheraton PJ', coords: [101.6391, 3.1114], modalId: 'sheraton' },
+            { name: 'Royale Chulan KL', coords: [101.7145, 3.1495], modalId: 'royale' },
+            { name: 'Shangri-La KL', coords: [101.7067, 3.1539], modalId: 'shangri' },
+            { name: 'Four Seasons KL', coords: [101.7128, 3.1585], modalId: 'fourseasons' },
+            { name: 'KL Convention Centre', coords: [101.7131, 3.1533], modalId: 'klcc' }
+        ];
+
+        const klMap = new mapboxgl.Map({
+            container: 'klMap',
+            style: 'mapbox://styles/mapbox/dark-v11',
+            center: [101.7000, 3.1450],
+            zoom: 12.5,
+            pitch: 55,
+            bearing: -20,
+            antialias: true
+        });
+
+        klMap.on('load', () => {
+            klMap.addLayer({
+                id: '3d-buildings', source: 'composite', 'source-layer': 'building',
+                filter: ['==', 'extrude', 'true'], type: 'fill-extrusion', minzoom: 12,
+                paint: { 'fill-extrusion-color': '#1a1206', 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': ['get', 'min_height'], 'fill-extrusion-opacity': 0.75 }
+            });
+
+            venues3D.forEach(v => {
+                const el = document.createElement('div');
+                el.style.cssText = "width:20px;height:20px;background:#c9a84c;border:2px solid #fff;border-radius:50%;cursor:pointer;";
+                new mapboxgl.Marker(el).setLngLat(v.coords).addTo(klMap);
+                el.addEventListener('click', () => openModal(v.modalId));
+            });
+        });
+
+        function resetMapView() { klMap.flyTo({ center: [101.7000, 3.1450], zoom: 12.5, pitch: 55, bearing: -20 }); }
+        let isSatellite = false;
+        function toggleSatellite() {
+            isSatellite = !isSatellite;
+            klMap.setStyle(isSatellite ? 'mapbox://styles/mapbox/satellite-v9' : 'mapbox://styles/mapbox/dark-v11');
+            document.getElementById('satBtn').textContent = isSatellite ? '🌙 Dark View' : '🛰 Satellite View';
+        }
+    </script>
+</body>
+</html>
